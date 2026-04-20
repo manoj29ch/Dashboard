@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Business Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />;   
-<h2 class="sr-only">Fully interactive cross-filter business dashboard. Click any bar, segment, or month to filter the entire dashboard.</h2>
+<h2 class="sr-only">Fully interactive cross-filter business dashboard.</h2>
 <style>
 *{box-sizing:border-box}
 .db{padding:1rem 0}
@@ -38,9 +38,7 @@
 .pill-y{background:var(--color-background-warning);color:var(--color-text-warning)}
 .hint{font-size:11px;color:var(--color-text-tertiary);margin-bottom:.5rem}
 </style>
-
 <div class="db">
-
 <div class="active-filter" id="filterBar">
   <span style="font-size:11px;color:var(--color-text-tertiary)">Active filters:</span>
   <span id="noFilter" style="font-size:11px;color:var(--color-text-tertiary)">None — click any chart, bar or table row to filter</span>
@@ -70,7 +68,7 @@
 
 <div class="card" style="margin-bottom:10px">
   <p class="card-title">Revenue vs expenses trend</p>
-  <div class="leg"><span><span class="ld" style="background:#378ADD"></span>Revenue</span><span><span class="ld" style="background:#E24B4A;border-radius:50%"></span>Expenses</span><span><span class="ld" style="background:#1D9E75"></span>Profit</span></div>
+  <div class="leg"><span><span class="ld" style="background:#378ADD"></span>Revenue</span><span><span class="ld" style="background:"#E24B4A;"border-radius:50%"></span>Expenses</span><span><span class="ld" style="background:#1D9E75"></span>Profit</span></div>
   <p class="hint">Click a point to filter by month</p>
   <div style="position:relative;height:180px"><canvas id="c3" role="img" aria-label="Line chart of revenue, expenses and profit trend across months">Revenue, expenses, profit trend.</canvas></div>
 </div>
