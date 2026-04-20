@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Business Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />;   
+<h2 class="sr-only">Fully interactive cross-filter business dashboard. Click any bar, segment, or month to filter the entire dashboard.</h2>
+<style>
+*{box-sizing:border-box}
+.db{padding:1rem 0}
+.active-filter{display:flex;align-items:center;gap:8px;margin-bottom:1rem;font-size:12px;color:var(--color-text-secondary);min-height:24px}
+.af-tag{background:var(--color-background-info);color:var(--color-text-info);padding:3px 10px;border-radius:var(--border-radius-md);font-size:11px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px}
+.af-x{font-size:14px;line-height:1}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.85rem 1rem;cursor:default}
+.kpi.clickable{cursor:pointer;transition:background .15s}
+.kpi.clickable:hover{background:var(--color-background-info)}
+.kpi.selected{background:var(--color-background-info)}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);margin:0 0 3px;text-transform:uppercase;letter-spacing:.04em}
+.kpi-val{font-size:20px;font-weight:500;margin:0;color:var(--color-text-primary)}
+.kpi-delta{font-size:11px;margin:3px 0 0;color:var(--color-text-secondary)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.card-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin:0 0 .75rem;text-transform:uppercase;letter-spacing:.05em}
+.leg{display:flex;gap:12px;margin-bottom:6px;font-size:11px;color:var(--color-text-secondary);flex-wrap:wrap}
+.leg span{display:flex;align-items:center;gap:4px}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.mtable{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.mtable th{font-weight:500;font-size:10px;color:var(--color-text-secondary);text-align:left;padding:5px 6px;border-bottom:.5px solid var(--color-border-tertiary);text-transform:uppercase}
+.mtable td{padding:5px 6px;border-bottom:.5px solid var(--color-border-tertiary);color:var(--color-text-primary);cursor:pointer}
+.mtable tr:hover td{background:var(--color-background-secondary)}
+.mtable tr.selected-row td{background:var(--color-background-info);color:var(--color-text-info)}
+.mtable tr:last-child td{border-bottom:none}
+.pill{font-size:10px;padding:2px 7px;border-radius:var(--border-radius-md)}
+.pill-g{background:var(--color-background-success);color:var(--color-text-success)}
+.pill-r{background:var(--color-background-danger);color:var(--color-text-danger)}
+.pill-y{background:var(--color-background-warning);color:var(--color-text-warning)}
+.hint{font-size:11px;color:var(--color-text-tertiary);margin-bottom:.5rem}
+</style>
+
+<div class="db">
+
+<div class="active-filter" id="filterBar">
+  <span style="font-size:11px;color:var(--color-text-tertiary)">Active filters:</span>
+  <span id="noFilter" style="font-size:11px;color:var(--color-text-tertiary)">None — click any chart, bar or table row to filter</span>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi"><p class="kpi-label">Avg revenue</p><p class="kpi-val" id="k1">—</p><p class="kpi-delta" id="k1d">—</p></div>
+  <div class="kpi"><p class="kpi-label">Avg expenses</p><p class="kpi-val" id="k2">—</p><p class="kpi-delta" id="k2d">—</p></div>
+  <div class="kpi"><p class="kpi-label">Avg profit</p><p class="kpi-val" id="k3">—</p><p class="kpi-delta" id="k3d">—</p></div>
+  <div class="kpi"><p class="kpi-label">Profit margin</p><p class="kpi-val" id="k4">—</p><p class="kpi-delta" id="k4d">—</p></div>
+</div>
+
+<div class="row2">
+  <div class="card">
+    <p class="card-title">Monthly revenue & expenses</p>
+    <div class="leg"><span><span class="ld" style="background:#378ADD"></span>Revenue</span><span><span class="ld" style="background:#E24B4A"></span>Expenses</span></div>
+    <p class="hint">Click a bar to filter by month</p>
+    <div style="position:relative;height:200px"><canvas id="c1" role="img" aria-label="Grouped bar chart of monthly average revenue and expenses">Monthly revenue and expenses per month.</canvas></div>
+  </div>
+  <div class="card">
+    <p class="card-title">Profit margin % by month</p>
+    <div class="leg"><span><span class="ld" style="background:#639922"></span>Margin %</span></div>
+    <p class="hint">Click a bar to filter by month</p>
+    <div style="position:relative;height:200px"><canvas id="c2" role="img" aria-label="Bar chart of profit margin percentage by month">Profit margin percentage per month.</canvas></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:10px">
+  <p class="card-title">Revenue vs expenses trend</p>
+  <div class="leg"><span><span class="ld" style="background:#378ADD"></span>Revenue</span><span><span class="ld" style="background:#E24B4A;border-radius:50%"></span>Expenses</span><span><span class="ld" style="background:#1D9E75"></span>Profit</span></div>
+  <p class="hint">Click a point to filter by month</p>
+  <div style="position:relative;height:180px"><canvas id="c3" role="img" aria-label="Line chart of revenue, expenses and profit trend across months">Revenue, expenses, profit trend.</canvas></div>
+</div>
+
+<div class="card">
+  <p class="card-title">Month breakdown — click any row to filter</p>
+  <table class="mtable" id="mtbl">
+    <thead><tr><th style="width:14%">Month</th><th style="width:18%">Avg rev</th><th style="width:18%">Avg exp</th><th style="width:18%">Avg profit</th><th style="width:14%">Margin</th><th style="width:10%">Records</th></tr></thead>
+    <tbody id="mtbody"></tbody>
+  </table>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const REV = [52332,50634,50458,50000,48946,50414,50232,51312,47071,48052,50715,50773];
+const EXP = [30133,29612,29716,29862,30462,30499,30969,30176,30670,30734,28340,30292];
+const PRO = [22199,21022,20742,20138,18484,19915,19263,21136,16402,17319,22375,20481];
+const MAR = [42.4,41.5,41.1,40.3,37.8,39.5,38.3,41.2,34.8,36.0,44.1,40.3];
+const CNT = [39,47,39,40,43,43,43,38,41,44,33,50];
+
+const ALL_REV_AVG = Math.round(REV.reduce((a,b)=>a+b,0)/12);
+const ALL_EXP_AVG = Math.round(EXP.reduce((a,b)=>a+b,0)/12);
+const ALL_PRO_AVG = Math.round(PRO.reduce((a,b)=>a+b,0)/12);
+const ALL_MAR_AVG = (MAR.reduce((a,b)=>a+b,0)/12).toFixed(1);
+
+let selectedMonths = new Set();
+
+function fmtK(v){return v>=1000?'$'+(v/1000).toFixed(1)+'K':'$'+v;}
+function pct(val,base){const d=((val-base)/base*100).toFixed(1);return (d>0?'+':'')+d+'%';}
+
+function getActive(){
+  if(selectedMonths.size===0) return [0,1,2,3,4,5,6,7,8,9,10,11];
+  return [...selectedMonths];
+}
+
+function avg(arr,idxs){return Math.round(idxs.reduce((s,i)=>s+arr[i],0)/idxs.length);}
+function avgF(arr,idxs){return (idxs.reduce((s,i)=>s+arr[i],0)/idxs.length).toFixed(1);}
+
+function updateKPIs(){
+  const idxs = getActive();
+  const r=avg(REV,idxs), e=avg(EXP,idxs), p=avg(PRO,idxs), m=avgF(MAR,idxs);
+  document.getElementById('k1').textContent=fmtK(r);
+  document.getElementById('k2').textContent=fmtK(e);
+  document.getElementById('k3').textContent=fmtK(p);
+  document.getElementById('k4').textContent=m+'%';
+  document.getElementById('k1d').textContent='vs overall: '+pct(r,ALL_REV_AVG);
+  document.getElementById('k2d').textContent='vs overall: '+pct(e,ALL_EXP_AVG);
+  document.getElementById('k3d').textContent='vs overall: '+pct(p,ALL_PRO_AVG);
+  document.getElementById('k4d').textContent='vs overall: '+pct(parseFloat(m),parseFloat(ALL_MAR_AVG));
+}
+
+function getBarColors(base, selectedColor, defaultColor){
+  return MN.map((_,i)=> selectedMonths.size===0 ? defaultColor : (selectedMonths.has(i)?selectedColor:'rgba(128,128,128,0.25)'));
+}
+
+let c1,c2,c3;
+
+function buildCharts(){
+  if(c1)c1.destroy();
+  if(c2)c2.destroy();
+  if(c3)c3.destroy();
+
+  const revColors = MN.map((_,i)=> selectedMonths.size===0?'#378ADD':(selectedMonths.has(i)?'#378ADD':'rgba(55,138,221,0.2)'));
+  const expColors = MN.map((_,i)=> selectedMonths.size===0?'#E24B4A':(selectedMonths.has(i)?'#E24B4A':'rgba(226,75,74,0.2)'));
+  const marColors = MN.map((_,i)=> selectedMonths.size===0?'#639922':(selectedMonths.has(i)?'#639922':'rgba(99,153,34,0.2)'));
+
+  const commonX = {ticks:{font:{size:10},color:'#888',autoSkip:false,maxRotation:0},grid:{display:false}};
+  const commonY = {ticks:{font:{size:10},color:'#888'},grid:{color:'rgba(128,128,128,0.1)'}};
+
+  c1 = new Chart(document.getElementById('c1'),{
+    type:'bar',
+    data:{labels:MN,datasets:[
+      {label:'Revenue',data:REV,backgroundColor:revColors,borderRadius:3},
+      {label:'Expenses',data:EXP,backgroundColor:expColors,borderRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' $'+ctx.raw.toLocaleString()}}},
+      scales:{x:commonX,y:{...commonY,ticks:{...commonY.ticks,callback:v=>'$'+Math.round(v/1000)+'K'}}},
+      onClick:(_,els)=>{if(els.length){toggleMonth(els[0].index);}}}
+  });
+
+  c2 = new Chart(document.getElementById('c2'),{
+    type:'bar',
+    data:{labels:MN,datasets:[{label:'Margin %',data:MAR,backgroundColor:marColors,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw}%`}}},
+      scales:{x:commonX,y:{...commonY,min:0,max:55,ticks:{...commonY.ticks,callback:v=>v+'%'}}},
+      onClick:(_,els)=>{if(els.length){toggleMonth(els[0].index);}}}
+  });
+
+  const lineRevColors = MN.map((_,i)=> selectedMonths.size===0?'#378ADD':(selectedMonths.has(i)?'#378ADD':'rgba(55,138,221,0.25)'));
+  const lineExpColors = MN.map((_,i)=> selectedMonths.size===0?'#E24B4A':(selectedMonths.has(i)?'#E24B4A':'rgba(226,75,74,0.25)'));
+  const lineProColors = MN.map((_,i)=> selectedMonths.size===0?'#1D9E75':(selectedMonths.has(i)?'#1D9E75':'rgba(29,158,117,0.25)'));
+
+  c3 = new Chart(document.getElementById('c3'),{
+    type:'line',
+    data:{labels:MN,datasets:[
+      {label:'Revenue',data:REV,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.06)',tension:0.4,fill:true,
+       pointRadius:5,pointBackgroundColor:lineRevColors,pointBorderColor:lineRevColors,borderDash:[],
+       segment:{borderColor:ctx=> (selectedMonths.size===0||selectedMonths.has(ctx.p0DataIndex)||selectedMonths.has(ctx.p1DataIndex))?'#378ADD':'rgba(55,138,221,0.2)'}},
+      {label:'Expenses',data:EXP,borderColor:'#E24B4A',backgroundColor:'rgba(226,75,74,0.04)',tension:0.4,fill:true,borderDash:[5,3],
+       pointRadius:5,pointBackgroundColor:lineExpColors,pointBorderColor:lineExpColors,pointStyle:'rectRot',
+       segment:{borderColor:ctx=> (selectedMonths.size===0||selectedMonths.has(ctx.p0DataIndex)||selectedMonths.has(ctx.p1DataIndex))?'#E24B4A':'rgba(226,75,74,0.2)'}},
+      {label:'Profit',data:PRO,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.05)',tension:0.4,fill:true,borderDash:[2,2],
+       pointRadius:5,pointBackgroundColor:lineProColors,pointBorderColor:lineProColors,pointStyle:'triangle',
+       segment:{borderColor:ctx=> (selectedMonths.size===0||selectedMonths.has(ctx.p0DataIndex)||selectedMonths.has(ctx.p1DataIndex))?'#1D9E75':'rgba(29,158,117,0.2)'}}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' $'+ctx.raw.toLocaleString()}}},
+      scales:{x:commonX,y:{...commonY,ticks:{...commonY.ticks,callback:v=>'$'+Math.round(v/1000)+'K'}}},
+      onClick:(_,els)=>{if(els.length){toggleMonth(els[0].index);}}}
+  });
+}
+
+function buildTable(){
+  const tbody=document.getElementById('mtbody');
+  tbody.innerHTML='';
+  MN.forEach((m,i)=>{
+    const mg=MAR[i];
+    const pillCls=mg>=42?'pill-g':mg>=38?'pill-y':'pill-r';
+    const sel=selectedMonths.has(i)?'selected-row':'';
+    tbody.innerHTML+=`<tr class="${sel}" onclick="toggleMonth(${i})" style="transition:background .1s">
+      <td style="font-weight:500">${m}</td>
+      <td>${fmtK(REV[i])}</td>
+      <td>${fmtK(EXP[i])}</td>
+      <td>${fmtK(PRO[i])}</td>
+      <td><span class="pill ${pillCls}">${mg}%</span></td>
+      <td style="color:var(--color-text-secondary)">${CNT[i]}</td>
+    </tr>`;
+  });
+}
+
+function updateFilterBar(){
+  const bar=document.getElementById('filterBar');
+  const noF=document.getElementById('noFilter');
+  if(selectedMonths.size===0){
+    noF.style.display='';
+    const tags=bar.querySelectorAll('.af-tag');
+    tags.forEach(t=>t.remove());
+    return;
+  }
+  noF.style.display='none';
+  bar.querySelectorAll('.af-tag').forEach(t=>t.remove());
+  [...selectedMonths].sort((a,b)=>a-b).forEach(i=>{
+    const tag=document.createElement('span');
+    tag.className='af-tag';
+    tag.innerHTML=`${MN[i]} <span class="af-x" onclick="toggleMonth(${i});event.stopPropagation()">×</span>`;
+    bar.appendChild(tag);
+  });
+  const clr=document.createElement('span');
+  clr.style.cssText='font-size:11px;color:var(--color-text-secondary);cursor:pointer;text-decoration:underline;margin-left:4px';
+  clr.textContent='Clear all';
+  clr.onclick=clearAll;
+  bar.appendChild(clr);
+}
+
+function toggleMonth(i){
+  if(selectedMonths.has(i)) selectedMonths.delete(i);
+  else selectedMonths.add(i);
+  render();
+}
+
+function clearAll(){
+  selectedMonths.clear();
+  render();
+}
+
+function render(){
+  updateKPIs();
+  buildCharts();
+  buildTable();
+  updateFilterBar();
+}
+
+render();
+</script>
+</html>
